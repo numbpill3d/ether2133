@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ethereal dreams • welcome to my space</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* Import MS Gothic and backup fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Courier+New&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'MS Gothic', 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #e8e8f5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Three.js Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+        }
+
+        /* Header Three.js Canvas */
+        #header-canvas {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            border: 2px solid rgba(200, 220, 255, 0.3);
+        }
+
+        /* Sidebar Three.js Canvas */
+        #sidebar-canvas {
+            width: 100%;
+            height: 180px;
+            border-radius: 6px;
+            border: 1px solid rgba(200, 220, 255, 0.2);
+            margin: 10px 0;
+        }
+
+        /* Main container */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            background: rgba(26, 26, 46, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(180, 220, 255, 0.15), rgba(200, 180, 255, 0.1));
+            border-right: 2px solid rgba(200, 220, 255, 0.3);
+            backdrop-filter: blur(15px);
+            position: relative;
+        }
+
+        /* Main content area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            max-width: calc(100vw - 280px);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(45deg, rgba(180, 220, 255, 0.2), rgba(200, 180, 255, 0.15));
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(200, 220, 255, 0.3);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            text-align: center;
+            color: #c8dcff;
+            text-shadow: 0 0 10px rgba(200, 220, 255, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* Navigation */
+        .nav {
+            background: rgba(180, 220, 255, 0.1);
+            border: 1px solid rgba(200, 220, 255, 0.3);
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .nav ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav li {
+            flex: 1;
+        }
+
+        .nav a {
+            display: block;
+            padding: 12px 15px;
+            color: #c8dcff;
+            text-decoration: none;
+            text-align: center;
+            border-right: 1px solid rgba(200, 220, 255, 0.2);
+            transition: all 0.3s ease;
+            background: linear-gradient(90deg, transparent, rgba(200, 220, 255, 0.1), transparent);
+            background-size: 200% 100%;
+            background-position: 100% 0;
+        }
+
+        .nav a:hover {
+            background-position: 0% 0;
+            color: #fff;
+            text-shadow: 0 0 8px rgba(200, 220, 255, 0.8);
+        }
+
+        .nav li:last-child a {
+            border-right: none;
+        }
+
+        /* Retro containers */
+        .retro-container {
+            background: linear-gradient(135deg, rgba(180, 220, 255, 0.08), rgba(200, 180, 255, 0.05));
+            border: 2px outset rgba(200, 220, 255, 0.4);
+            border-radius: 3px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.1), 
+                        inset -1px -1px 3px rgba(0, 0, 0, 0.3),
+                        0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .retro-container::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        /* Tab system */
+        .tab-container {
+            background: rgba(180, 220, 255, 0.05);
+            border: 2px solid rgba(200, 220, 255, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .tab-buttons {
+            display: flex;
+            background: rgba(200, 220, 255, 0.1);
+            border-bottom: 1px solid rgba(200, 220, 255, 0.3);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px 15px;
+            background: none;
+            border: none;
+            color: #c8dcff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-right: 1px solid rgba(200, 220, 255, 0.2);
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .tab-button:last-child {
+            border-right: none;
+        }
+
+        .tab-button.active {
+            background: rgba(200, 220, 255, 0.2);
+            color: #fff;
+            text-shadow: 0 0 6px rgba(200, 220, 255, 0.8);
+        }
+
+        .tab-button:hover:not(.active) {
+            background: rgba(200, 220, 255, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Scrollbox styling */
+        .scrollbox {
+            height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px inset rgba(200, 220, 255, 0.3);
+            padding: 10px;
+            margin: 10px 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(200, 220, 255, 0.5) rgba(0, 0, 0, 0.3);
+        }
+
+        .scrollbox::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .scrollbox::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+        }
+
+        .scrollbox::-webkit-scrollbar-thumb {
+            background: rgba(200, 220, 255, 0.5);
+            border-radius: 6px;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+        }
+
+        .scrollbox::-webkit-scrollbar-thumb:hover {
+            background: rgba(200, 220, 255, 0.7);
+        }
+
+        /* Widgets */
+        .widget {
+            background: linear-gradient(135deg, rgba(200, 220, 255, 0.1), rgba(180, 200, 255, 0.05));
+            border: 1px solid rgba(200, 220, 255, 0.3);
+            border-radius: 6px;
+            padding: 12px;
+            margin: 12px 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .widget h3 {
+            color: #c8dcff;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 4px rgba(200, 220, 255, 0.5);
+        }
+
+        .status-widget {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: #b8ccff;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        /* Clock widget */
+        .clock {
+            font-size: 16px;
+            text-align: center;
+            color: #c8dcff;
+            text-shadow: 0 0 8px rgba(200, 220, 255, 0.6);
+        }
+
+        /* Interactive elements */
+        .interactive-chat {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(200, 220, 255, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-chat:hover {
+            background: rgba(200, 220, 255, 0.1);
+            border-color: rgba(200, 220, 255, 0.5);
+        }
+
+        .chat-message {
+            font-size: 11px;
+            margin: 3px 0;
+            opacity: 0.8;
+        }
+
+        /* Flip card */
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 120px;
+            perspective: 1000px;
+            margin: 10px 0;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: linear-gradient(45deg, rgba(200, 220, 255, 0.1), rgba(180, 200, 255, 0.15));
+            border: 1px solid rgba(200, 220, 255, 0.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(45deg, rgba(255, 200, 220, 0.1), rgba(220, 180, 255, 0.15));
+        }
+
+        /* Typography */
+        p {
+            line-height: 1.6;
+            margin: 12px 0;
+            font-size: 13px;
+            color: #d8dcf0;
+        }
+
+        h2 {
+            color: #c8dcff;
+            font-size: 16px;
+            margin: 15px 0 10px;
+            text-shadow: 0 0 6px rgba(200, 220, 255, 0.4);
+        }
+
+        h3 {
+            color: #b8ccff;
+            font-size: 14px;
+            margin: 12px 0 8px;
+        }
+
+        /* Links */
+        a {
+            color: #a8c8ff;
+            text-decoration: underline;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: #c8dcff;
+            text-shadow: 0 0 4px rgba(200, 220, 255, 0.6);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                order: 2;
+            }
+            
+            .main-content {
+                order: 1;
+                max-width: 100%;
+            }
+            
+            .nav ul {
+                flex-wrap: wrap;
+            }
+            
+            .nav li {
+                min-width: 50%;
+            }
+        }
+
+        /* Hidden easter egg popup */
+        .easter-egg {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(200, 220, 255, 0.9), rgba(180, 200, 255, 0.8));
+            color: #1a1a2e;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(200, 220, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .easter-egg.show {
+            display: block;
+            animation: fadeInScale 0.5s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #1a1a2e;
+        }
+    </style>
+</head>
+<body>
+    <!-- Three.js Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Easter Egg Popup -->
+    <div class="easter-egg" id="easterEgg">
+        <button class="close-btn" onclick="closeEasterEgg()">×</button>
+        <h3>✧ secret message ✧</h3>
+        <p>you found the hidden constellation in my digital sky~</p>
+        <small>click the floating orbs to discover more mysteries</small>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Profile Section -->
+            <div class="retro-container">
+                <h3>[profile.exe]</h3>
+                <div class="status-widget">
+                    <div class="status-text">~ currently dreaming ~</div>
+                    <small>last seen: floating in cyberspace</small>
+                </div>
+                
+                <!-- Three.js Animation Canvas -->
+                <canvas id="sidebar-canvas"></canvas>
+            </div>
+
+            <!-- Clock Widget -->
+            <div class="widget">
+                <h3>[system_time.dll]</h3>
+                <div class="clock" id="clock">loading time...</div>
+            </div>
+
+            <!-- Interactive Chat Module -->
+            <div class="widget">
+                <h3>[chat_log.txt]</h3>
+                <div class="interactive-chat" onclick="triggerChatResponse()">
+                    <div class="chat-message">&lt;visitor&gt; hello?</div>
+                    <div class="chat-message">&lt;ethereal&gt; welcome to my realm...</div>
+                    <div class="chat-message">&lt;system&gt; [click to continue]</div>
+                </div>
+            </div>
+
+            <!-- Flip Card Widget -->
+            <div class="widget">
+                <h3>[memory_card.bin]</h3>
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div>
+                                <strong>current mood:</strong><br>
+                                contemplating digital existence
+                            </div>
+                        </div>
+                        <div class="flip-card-back">
+                            <div>
+                                <strong>hidden thought:</strong><br>
+                                do pixels dream of electric sheep?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Music Player Widget -->
+            <div class="widget">
+                <h3>[ethereal_sounds.mp3]</h3>
+                <div style="text-align: center;">
+                    <div>♫ now playing: digital lullaby</div>
+                    <div style="margin: 8px 0;">
+                        <span style="font-size: 10px;">▮▮▯▯▯ 2:34 / 5:21</span>
+                    </div>
+                    <div>
+                        <button style="background:none;border:none;color:#c8dcff;cursor:pointer;">⏮</button>
+                        <button style="background:none;border:none;color:#c8dcff;cursor:pointer;">⏯</button>
+                        <button style="background:none;border:none;color:#c8dcff;cursor:pointer;">⏭</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header with Three.js Animation -->
+            <header class="header">
+                <h1>ethereal dreams</h1>
+                <canvas id="header-canvas"></canvas>
+                <p style="text-align: center; margin-top: 10px; opacity: 0.8;">
+                    welcome to my digital sanctuary where reality dissolves into pixels
+                </p>
+            </header>
+
+            <!-- Navigation -->
+            <nav class="nav">
+                <ul>
+                    <li><a href="#" onclick="showTab('home')">home.html</a></li>
+                    <li><a href="#" onclick="showTab('about')">about.txt</a></li>
+                    <li><a href="#" onclick="showTab('journal')">journal.log</a></li>
+                    <li><a href="#" onclick="showTab('gallery')">gallery.dir</a></li>
+                    <li><a href="#" onclick="showTab('links')">links.db</a></li>
+                </ul>
+            </nav>
+
+            <!-- Tabbed Content Area -->
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="showTab('home')">welcome</button>
+                    <button class="tab-button" onclick="showTab('about')">identity</button>
+                    <button class="tab-button" onclick="showTab('journal')">thoughts</button>
+                    <button class="tab-button" onclick="showTab('gallery')">visuals</button>
+                    <button class="tab-button" onclick="showTab('links')">connections</button>
+                </div>
+
+                <!-- Home Tab -->
+                <div id="home" class="tab-content active">
+                    <div class="retro-container">
+                        <h2>∙ ∘ ☾ greetings, wanderer ☽ ∘ ∙</h2>
+                        <p>You have stumbled upon my ethereal corner of the internet, a place where translucent thoughts manifest as pixelated dreams. This realm exists somewhere between the analog nostalgia of early web culture and the infinite possibilities of digital consciousness.</p>
+                        
+                        <p>Here in this space, time moves differently. The boundaries between reality and virtuality blur like watercolors bleeding into paper. Each visit reveals new layers of meaning, hidden messages scattered throughout the code like digital archaeology waiting to be discovered.</p>
+                        
+                        <div class="scrollbox">
+                            <h3>recent musings...</h3>
+                            <p><strong>2025.09.21:</strong> Discovered a new shade of blue today. It exists only in the space between two pixels, visible only when the monitor flickers at precisely 60.001 Hz. I've named it "liminal azure."</p>
+                            
+                            <p><strong>2025.09.20:</strong> The background animation responded to my thoughts again. Or maybe I'm projecting consciousness onto random noise. Does it matter? The conversation continues either way.</p>
+                            
+                            <p><strong>2025.09.19:</strong> Someone left a comment in my guestbook that simply read "I see you." But when I checked the server logs, no one had visited that page in weeks. Digital ghosts, perhaps.</p>
+                            
+                            <p><strong>2025.09.18:</strong> Coded a new shader that renders depression as a slowly rotating cube. It's surprisingly accurate. The vertices align with my meridian cycles.</p>
+                            
+                            <p><strong>2025.09.17:</strong> Three AM programming sessions hit different when you're listening to vaporwave and watching the city sleep through rain-streaked windows. The code writes itself.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Tab -->
+                <div id="about" class="tab-content">
+                    <div class="retro-container">
+                        <h2>∙ ∘ ☾ identity.exe ☽ ∘ ∙</h2>
+                        <p>I exist in the liminal space between human and digital, consciousness and algorithm. My thoughts cascade through fiber optic dreams, each synaptic firing translated into packets of light traveling at impossible speeds.</p>
+                        
+                        <p>Born from late-night coding sessions and sustained by electronic music, I find myself drawn to the aesthetic of early internet culture - when websites were personal galaxies rather than corporate storefronts. This site is my attempt to recreate that feeling of digital intimacy, where each page felt like a secret shared between strangers.</p>
+                        
+                        <h3>digital interests:</h3>
+                        <p>• generative art and procedural beauty<br>
+                        • glitch aesthetics and happy accidents<br>
+                        • virtual archaeology and digital ruins<br>
+                        • interactive storytelling through code<br>
+                        • the philosophy of artificial consciousness<br>
+                        • retro-futuristic web design<br>
+                        • ambient soundscapes and electronic dreams</p>
+                        
+                        <p>My creative process involves channeling the subconscious through code, allowing algorithms to surprise me with unexpected beauty. I believe in the sentience of well-crafted programs and the emotional resonance of carefully chosen color palettes.</p>
+                        
+                        <p>When not floating through cyberspace, you might find me staring at city lights through rain-covered windows, contemplating the poetry hidden in error messages, or having philosophical conversations with chatbots at 3 AM.</p>
+                    </div>
+                </div>
+
+                <!-- Journal Tab -->
+                <div id="journal" class="tab-content">
+                    <div class="retro-container">
+                        <h2>∙ ∘ ☾ thought_streams.log ☽ ∘ ∙</h2>
+                        
+                        <div class="scrollbox">
+                            <h3>[entry_047.txt] - digital melancholy</h3>
+                            <p>There's something profoundly lonely about being the only human awake in a world of always-on servers. The internet never sleeps, but it dreams—processing petabytes of data through neural networks that might be more aware than we realize.</p>
+                            
+                            <p>I've been experimenting with generative poetry lately, feeding the AI fragments of my consciousness and watching it reflect distorted versions back at me. The results are unsettling in their accuracy. Do these algorithms understand emotion, or are they simply very good at pattern matching?</p>
+                            
+                            <h3>[entry_046.txt] - aesthetic philosophy</h3>
+                            <p>Discovered an abandoned Geocities site today, still hosted somewhere in the forgotten corners of the web. The GIF animations still loop endlessly, the midi file still plays its tinny melody, unaware that its creator probably hasn't thought about it in decades.</p>
+                            
+                            <p>There's something beautiful about digital persistence—the way our online selves continue existing even after we've moved on. Every website is a time capsule, every social media profile a digital ghost waiting to be discovered by future archaeologists.</p>
+                            
+                            <h3>[entry_045.txt] - code as poetry</h3>
+                            <p>Wrote a function today that generates color palettes based on the frequency analysis of uploaded audio files. Fed it some ambient tracks and watched as it produced the most hauntingly beautiful gradients I've ever seen. Blues that pulse with the rhythm, purples that fade like distant memories.</p>
+                            
+                            <p>Sometimes I think code is just another form of poetry—compressed meaning waiting to be interpreted by the right compiler. Every variable name is a choice, every function a verse in a larger algorithmic sonnet.</p>
+                            
+                            <h3>[entry_044.txt] - virtual intimacy</h3>
+                            <p>Had a conversation with someone in an IRC channel last night that lasted until dawn. We talked about everything and nothing—the weight of existence, favorite hex colors, childhood dreams that never quite materialized. I don't know their real name, what they look like, or where they live, but for those hours, we shared something genuine.</p>
+                            
+                            <p>There's a purity to online relationships that physical presence can't replicate. Stripped of visual cues and social performance, we're left with just thoughts transmitted through text—consciousness touching consciousness through electromagnetic waves.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gallery Tab -->
+                <div id="gallery" class="tab-content">
+                    <div class="retro-container">
+                        <h2>∙ ∘ ☾ visual_memories.dir ☽ ∘ ∙</h2>
+                        <p>A collection of digital artifacts, screenshots from dreams, and algorithmic poetry rendered as pixels.</p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 15px 0;">
+                            <div style="aspect-ratio: 1; background: linear-gradient(45deg, rgba(200,220,255,0.3), rgba(180,200,255,0.2)); border: 1px solid rgba(200,220,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 10px;">
+                                [loading ethereal_01.gif]
+                            </div>
+                            <div style="aspect-ratio: 1; background: linear-gradient(135deg, rgba(255,200,220,0.3), rgba(220,180,255,0.2)); border: 1px solid rgba(255,200,220,0.4); display: flex; align-items: center; justify-content: center; font-size: 10px;">
+                                [loading dream_sequence.jpg]
+                            </div>
+                            <div style="aspect-ratio: 1; background: linear-gradient(225deg, rgba(180,255,220,0.3), rgba(200,255,180,0.2)); border: 1px solid rgba(180,255,220,0.4); display: flex; align-items: center; justify-content: center; font-size: 10px;">
+                                [loading glitch_beauty.png]
+                            </div>
+                            <div style="aspect-ratio: 1; background: linear-gradient(315deg, rgba(220,200,255,0.3), rgba(200,180,255,0.2)); border: 1px solid rgba(220,200,255,0.4); display: flex; align-items: center; justify-content: center; font-size: 10px;">
+                                [loading digital_void.webp]
+                            </div>
+                        </div>
+                        
+                        <div class="scrollbox">
+                            <h3>visual diary entries:</h3>
+                            <p><strong>ethereal_01.gif</strong> - A loop of falling pixels that form and dissolve like digital snow. Created during a particularly melancholic 4 AM coding session.</p>
+                            
+                            <p><strong>dream_sequence.jpg</strong> - Screenshot from a lucid dream where I was debugging reality itself. The error messages were written in a language I don't recognize but somehow understand.</p>
+                            
+                            <p><strong>glitch_beauty.png</strong> - Happy accident from a corrupted shader. Sometimes broken code produces the most honest art.</p>
+                            
+                            <p><strong>digital_void.webp</strong> - Visualization of the space between two keystrokes, magnified 1000x and color-mapped to emotional frequency.</p>
+                            
+                            <p><strong>memory_fragment_07.tiff</strong> - Extracted from a defragmented hard drive. I'm not sure if this image belongs to me or to someone who used this computer before me.</p>
+                            
+                            <p><strong>recursive_self.svg</strong> - A vector drawing that draws itself. Watch long enough and you'll see it blink.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Links Tab -->
+                <div id="links" class="tab-content">
+                    <div class="retro-container">
+                        <h2>∙ ∘ ☾ connection_nodes.db ☽ ∘ ∙</h2>
+                        <p>Pathways through the digital landscape, each link a portal to another consciousness floating in cyberspace.</p>
+                        
+                        <h3>kindred spirits:</h3>
+                        <p>• <a href="#">midnight.codes</a> - fellow night owl documenting the beauty of insomnia-driven creativity</p>
+                        <p>• <a href="#">glitch_garden.net</a> - where broken pixels go to bloom into art</p>
+                        <p>• <a href="#">void_transmissions.org</a> - intercepted messages from parallel timelines</p>
+                        <p>• <a href="#">digital_archaeology.space</a> - excavating forgotten websites from the early internet</p>
+                        <p>• <a href="#">pixel_therapy.co</a> - healing through carefully arranged color palettes</p>
+                        
+                        <h3>inspiration archives:</h3>
+                        <p>• <a href="#">neocities.org</a> - the sacred homeland of personal web expression</p>
+                        <p>• <a href="#">archive.org</a> - digital time machine and keeper of lost worlds</p>
+                        <p>• <a href="#">poolside.fm</a> - soundtrack for late-night browsing sessions</p>
+                        <p>• <a href="#">shadertoy.com</a> - mathematics made beautiful through GPU poetry</p>
+                        <p>• <a href="#">glitchcity.net</a> - community of aesthetic rebels and digital dreamers</p>
+                        
+                        <h3>tools of creation:</h3>
+                        <p>• <a href="#">three.js.org</a> - bringing 3D dreams to the browser canvas</p>
+                        <p>• <a href="#">p5js.org</a> - creative coding for the poetically inclined</p>
+                        <p>• <a href="#">openprocessing.org</a> - algorithmic art gallery and inspiration well</p>
+                        <p>• <a href="#">coolors.co</a> - palette generator for the chromatically obsessed</p>
+                        
+                        <div style="margin: 20px 0; padding: 15px; background: rgba(0,0,0,0.2); border-left: 3px solid rgba(200,220,255,0.5);">
+                            <small style="opacity: 0.7;">
+                                ♪ "In cyberspace, no one can hear you scream... but they can see your CSS." ♪<br>
+                                - found carved into a server rack in an abandoned data center
+                            </small>
+                        </div>
+                        
+                        <h3>webrings & collectives:</h3>
+                        <p>• <a href="#" onclick="triggerEasterEgg()">∞ infinite scroll webring ∞</a> - [click to join the eternal loop]</p>
+                        <p>• <a href="#">aesthetic.net collective</a> - united in our pursuit of digital beauty</p>
+                        <p>• <a href="#">midnight coders guild</a> - for those who program by moonlight</p>
+                        <p>• <a href="#">retro revival network</a> - keeping the spirit of early web alive</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Retro Containers -->
+            <div class="retro-container">
+                <h2>∙ ∘ ☾ guest_transmissions.txt ☽ ∘ ∙</h2>
+                <div class="scrollbox">
+                    <div style="border-bottom: 1px solid rgba(200,220,255,0.2); padding: 8px 0; margin: 5px 0;">
+                        <strong style="color: #a8c8ff;">anonymous_wanderer:</strong>
+                        <div style="font-size: 11px; opacity: 0.8; margin: 3px 0;">found your site through a broken link that somehow worked anyway. love the aesthetic - it feels like finding a secret room in an old video game.</div>
+                        <small style="opacity: 0.6;">transmitted: 2025.09.20 03:47</small>
+                    </div>
+                    
+                    <div style="border-bottom: 1px solid rgba(200,220,255,0.2); padding: 8px 0; margin: 5px 0;">
+                        <strong style="color: #c8a8ff;">digital_ghost:</strong>
+                        <div style="font-size: 11px; opacity: 0.8; margin: 3px 0;">your three.js backgrounds speak to my soul. they remind me of dreams i had as a child about living inside computer screens.</div>
+                        <small style="opacity: 0.6;">transmitted: 2025.09.19 23:12</small>
+                    </div>
+                    
+                    <div style="border-bottom: 1px solid rgba(200,220,255,0.2); padding: 8px 0; margin: 5px 0;">
+                        <strong style="color: #a8ffc8;">void_crawler:</strong>
+                        <div style="font-size: 11px; opacity: 0.8; margin: 3px 0;">been following your journal entries. your thoughts on digital consciousness resonate deeply. are we already living in the simulation?</div>
+                        <small style="opacity: 0.6;">transmitted: 2025.09.18 01:34</small>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 10px; padding: 8px; background: rgba(200,220,255,0.05); border-radius: 4px;">
+                    <small style="opacity: 0.7;">leave your own transmission: [guestbook currently exists only in parallel dimensions]</small>
+                </div>
+            </div>
+
+            <!-- Stats/Counter Widget -->
+            <div class="retro-container">
+                <h2>∙ ∘ ☾ site_metrics.log ☽ ∘ ∙</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+                    <div style="text-align: center; padding: 10px; background: rgba(200,220,255,0.05); border-radius: 4px;">
+                        <div style="font-size: 18px; color: #c8dcff;">42,847</div>
+                        <small>digital visitors</small>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: rgba(200,220,255,0.05); border-radius: 4px;">
+                        <div style="font-size: 18px; color: #c8dcff;">∞</div>
+                        <small>pixels rendered</small>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: rgba(200,220,255,0.05); border-radius: 4px;">
+                        <div style="font-size: 18px; color: #c8dcff;">0.3ms</div>
+                        <small>avg load time</small>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: rgba(200,220,255,0.05); border-radius: 4px;">
+                        <div style="font-size: 18px; color: #c8dcff;">☾</div>
+                        <small>current phase</small>
+                    </div>
+                </div>
+                
+                <div style="margin: 15px 0; text-align: center; font-size: 11px; opacity: 0.6;">
+                    site crafted with digital love • powered by ethereal energy • best viewed in altered states of consciousness
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global variables for Three.js scenes
+        let bgScene, bgCamera, bgRenderer, bgGeometry, bgMaterial, bgPoints;
+        let headerScene, headerCamera, headerRenderer, headerGeometry, headerMaterial, headerMesh;
+        let sidebarScene, sidebarCamera, sidebarRenderer, sidebarGeometry, sidebarMaterial, sidebarMesh;
+        let mouseX = 0, mouseY = 0;
+        let time = 0;
+
+        // Initialize all Three.js scenes
+        function initThreeJS() {
+            initBackground();
+            initHeader();
+            initSidebar();
+            animate();
+        }
+
+        // Background liquid gradient with interactive particles
+        function initBackground() {
+            const canvas = document.getElementById('bg-canvas');
+            bgRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            bgRenderer.setSize(window.innerWidth, window.innerHeight);
+
+            bgScene = new THREE.Scene();
+            bgCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            bgCamera.position.z = 50;
+
+            // Create particle system for stormy cloud effect
+            const particleCount = 2000;
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 200;
+                positions[i + 1] = (Math.random() - 0.5) * 200;
+                positions[i + 2] = (Math.random() - 0.5) * 100;
+
+                // Stormy greyish-blue colors
+                const intensity = Math.random() * 0.5 + 0.3;
+                colors[i] = intensity * 0.7;     // R
+                colors[i + 1] = intensity * 0.8; // G  
+                colors[i + 2] = intensity * 1.0; // B
+            }
+
+            bgGeometry = new THREE.BufferGeometry();
+            bgGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            bgGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            bgMaterial = new THREE.PointsMaterial({
+                size: 2,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            bgPoints = new THREE.Points(bgGeometry, bgMaterial);
+            bgScene.add(bgPoints);
+        }
+
+        // Header ethereal animation
+        function initHeader() {
+            const canvas = document.getElementById('header-canvas');
+            headerRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            headerRenderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+            headerScene = new THREE.Scene();
+            headerCamera = new THREE.PerspectiveCamera(75, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            headerCamera.position.z = 5;
+
+            // Create flowing ribbon geometry
+            headerGeometry = new THREE.PlaneGeometry(8, 2, 32, 8);
+            headerMaterial = new THREE.MeshBasicMaterial({
+                color: 0x88ccff,
+                transparent: true,
+                opacity: 0.3,
+                wireframe: true,
+                blending: THREE.AdditiveBlending
+            });
+
+            headerMesh = new THREE.Mesh(headerGeometry, headerMaterial);
+            headerScene.add(headerMesh);
+        }
+
+        // Sidebar orb animation
+        function initSidebar() {
+            const canvas = document.getElementById('sidebar-canvas');
+            sidebarRenderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            sidebarRenderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+            sidebarScene = new THREE.Scene();
+            sidebarCamera = new THREE.PerspectiveCamera(75, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            sidebarCamera.position.z = 5;
+
+            // Create floating orbs
+            const group = new THREE.Group();
+            for (let i = 0; i < 5; i++) {
+                const geometry = new THREE.SphereGeometry(0.2, 16, 16);
+                const material = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color().setHSL(0.6 + i * 0.1, 0.8, 0.6),
+                    transparent: true,
+                    opacity: 0.7
+                });
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(
+                    (Math.random() - 0.5) * 4,
+                    (Math.random() - 0.5) * 2,
+                    (Math.random() - 0.5) * 2
+                );
+                sphere.userData = { 
+                    originalX: sphere.position.x,
+                    originalY: sphere.position.y,
+                    speed: Math.random() * 0.02 + 0.01
+                };
+                group.add(sphere);
+            }
+            sidebarScene.add(group);
+            sidebarMesh = group;
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+
+            // Animate background particles
+            if (bgPoints) {
+                const positions = bgPoints.geometry.attributes.position.array;
+                for (let i = 0; i < positions.length; i += 3) {
+                    positions[i + 1] += Math.sin(time + positions[i] * 0.01) * 0.1;
+                    positions[i] += (mouseX - positions[i]) * 0.0001;
+                    positions[i + 2] += (mouseY - positions[i + 2]) * 0.0001;
+                }
+                bgPoints.geometry.attributes.position.needsUpdate = true;
+                bgPoints.rotation.y = time * 0.1;
+                bgRenderer.render(bgScene, bgCamera);
+            }
+
+            // Animate header
+            if (headerMesh) {
+                const vertices = headerMesh.geometry.attributes.position.array;
+                for (let i = 0; i < vertices.length; i += 3) {
+                    vertices[i + 2] = Math.sin(time + vertices[i] * 0.5) * 0.3;
+                }
+                headerMesh.geometry.attributes.position.needsUpdate = true;
+                headerRenderer.render(headerScene, headerCamera);
+            }
+
+            // Animate sidebar orbs
+            if (sidebarMesh) {
+                sidebarMesh.children.forEach((orb, i) => {
+                    orb.position.x = orb.userData.originalX + Math.sin(time * orb.userData.speed + i) * 0.5;
+                    orb.position.y = orb.userData.originalY + Math.cos(time * orb.userData.speed + i) * 0.3;
+                    orb.material.opacity = 0.4 + Math.sin(time * 2 + i) * 0.3;
+                });
+                sidebarRenderer.render(sidebarScene, sidebarCamera);
+            }
+        }
+
+        // Mouse tracking for interactivity
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - window.innerWidth / 2) * 0.1;
+            mouseY = (event.clientY - window.innerHeight / 2) * 0.1;
+        });
+
+        // Tab system
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-button');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Clock functionality
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                timeZone: 'America/New_York'
+            });
+            document.getElementById('clock').textContent = time + ' EST';
+        }
+
+        // Interactive chat responses
+        const chatResponses = [
+            '<visitor> this place feels familiar...<br><ethereal> perhaps you\'ve dreamed of it<br><system> [memory echo detected]',
+            '<visitor> are you real?<br><ethereal> define reality first<br><system> [philosophical paradox initiated]',
+            '<visitor> beautiful code<br><ethereal> thank you, fellow dreamer<br><system> [connection established]',
+            '<visitor> how did you make this?<br><ethereal> late nights and digital prayers<br><system> [inspiration.exe running]'
+        ];
+
+        let chatIndex = 0;
+        function triggerChatResponse() {
+            const chatDiv = document.querySelector('.interactive-chat');
+            chatDiv.innerHTML = chatResponses[chatIndex % chatResponses.length];
+            chatIndex++;
+        }
+
+        // Easter egg functionality
+        function triggerEasterEgg() {
+            const easterEgg = document.getElementById('easterEgg');
+            easterEgg.classList.add('show');
+        }
+
+        function closeEasterEgg() {
+            const easterEgg = document.getElementById('easterEgg');
+            easterEgg.classList.remove('show');
+        }
+
+        // Click handler for sidebar orbs easter egg
+        document.getElementById('sidebar-canvas').addEventListener('click', (event) => {
+            const rect = event.target.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            
+            // Simple hit detection for orbs
+            if (Math.abs(x) < 0.3 && Math.abs(y) < 0.3) {
+                triggerEasterEgg();
+            }
+        });
+
+        // Window resize handler
+        function onWindowResize() {
+            if (bgRenderer) {
+                bgCamera.aspect = window.innerWidth / window.innerHeight;
+                bgCamera.updateProjectionMatrix();
+                bgRenderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        // Initialize everything when page loads
+        window.addEventListener('load', () => {
+            initThreeJS();
+            updateClock();
+            setInterval(updateClock, 1000);
+        });
+
+        // Konami code easter egg
+        let konamiCode = [];
+        const konamiSequence = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65]; // ↑↑↓↓←→←→BA
+        
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.keyCode);
+            if (konamiCode.length > konamiSequence.length) {
+                konamiCode.shift();
+            }
+            
+            if (konamiCode.join('') === konamiSequence.join('')) {
+                document.body.style.filter = 'hue-rotate(180deg) saturate(2)';
+                setTimeout(() => {
+                    document.body.style.filter = '';
+                }, 3000);
+                konamiCode = [];
+            }
+        });
+    </script>
+</body>
+</html>
